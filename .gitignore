@@ -83,4 +83,5 @@ packages/cli/src/commands/export/outputs
 lefthook-local.yml
 IMPROVEMENTS.md
 .playwright-mcp
+*.log
 stryker.log
