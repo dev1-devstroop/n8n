@@ -7,7 +7,6 @@ import type {
 	INodeType,
 	INodeTypeDescription,
 	ITriggerResponse,
-	Cron,
 } from 'n8n-workflow';
 import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
@@ -498,25 +497,8 @@ export class ScheduleTrigger implements INodeType {
 		}));
 
 		if (this.getMode() !== 'manual') {
-			for (const { interval, cronExpression, recurrence } of rules) {
-				try {
-					const cron: Cron = {
-						expression: cronExpression,
-						recurrence,
-					};
-					this.helpers.registerCron(cron, (scheduledTime: Date) =>
-						executeTrigger(recurrence, /* skipRecurrenceCheck= */ false, scheduledTime),
-					);
-				} catch (error) {
-					if (interval.field === 'cronExpression') {
-						throw new NodeOperationError(this.getNode(), 'Invalid cron expression', {
-							description: 'More information on how to build them at https://crontab.guru/',
-						});
-					} else {
-						throw error;
-					}
-				}
-			}
+			// Scheduled executions are disabled (kill switch): do not register
+			// cron jobs so schedule triggers never fire. Manual execution still works.
 			return {};
 		} else {
 			const manualTriggerFunction = async () => {
